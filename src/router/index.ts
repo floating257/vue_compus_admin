@@ -3,11 +3,25 @@ import { createRouter, createWebHistory } from 'vue-router'
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
-    {
+    { 
       path: '/login',
       component: () => import('@/views/Login.vue'),
-      meta: {},
     },
+    {
+      path:'/',
+      component: () => import('@/components/Layout/Layout.vue'),
+      redirect:'/index',
+      children:[
+        {
+          path:'/index',
+          component: () => import('@/views/index/index.vue')
+        },
+        {
+          path:'/student',
+          component: () => import('@/views/student/index.vue')
+        }
+      ]
+    }
   ],
 })
 
