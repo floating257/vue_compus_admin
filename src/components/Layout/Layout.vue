@@ -40,6 +40,7 @@ import Slider from './Slider.vue';
     display: flex;
     // background-color: cadetblue;
     flex: 1;
+    
    .menu{
     width: 200px;
     background-color: rgba(81, 163, 230, 0.801);
