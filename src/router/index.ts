@@ -19,6 +19,10 @@ const router = createRouter({
         {
           path:'/student',
           component: () => import('@/views/student/index.vue')
+        },
+        {
+          path:'/forum',
+          component: () => import('@/views/forum/index.vue')
         }
       ]
     }
