@@ -5,38 +5,47 @@ import { reactive, ref } from 'vue';
 // 写入的组件
 
 
-// 1.头部操作输入框
-
-// 1.1 控制添加学生弹框
-
-// 1.2 添加学生表单信息
-
 // 开发逻辑代码
 interface User {
   date: string
   name: string
-  address: string
+  content: string
+  tag: string
+  commentCount: number
+  favorCount: number
 }
 const tableData: User[] = [
   {
     date: '2016-05-04',
     name: 'Aleyna Kutzner',
-    address: 'Lohrbergstr. 86c, Süd Lilli, Saarland',
+    content: 'Lohrbergstr. 86c, Süd Lilli, Saarland',
+    tag:"技术",
+    commentCount: 5,
+    favorCount:8
   },
   {
     date: '2016-05-03',
     name: 'Helen Jacobi',
-    address: '760 A Street, South Frankfield, Illinois',
+    content: '760 A Street, South Frankfield, Illinois',
+    tag:"技术",
+    commentCount: 5,
+    favorCount:8
   },
   {
     date: '2016-05-02',
     name: 'Brandon Deckert',
-    address: 'Arnold-Ohletz-Str. 41a, Alt Malinascheid, Thüringen',
+    content: 'Arnold-Ohletz-Str. 41a, Alt Malinascheid, Thüringen',
+    tag:"技术",
+    commentCount: 5,
+    favorCount:8
   },
   {
     date: '2016-05-01',
     name: 'Margie Smith',
-    address: '23618 Windsor Drive, West Ricardoview, Idaho',
+    content: '23618 Windsor Drive, West Ricardoview, Idaho',
+    tag:"技术",
+    commentCount: 5,
+    favorCount:8
   },
 ]
 </script>
@@ -55,31 +64,34 @@ const tableData: User[] = [
     <!-- 2.表格主体 -->
     <div class="main">
       <div class="header">
-       
+       <div class="title">论坛管理</div>
+       <div class="filter"></div>
       </div>
       <div class="table">
         <el-table :data="tableData" border style="width: 100%">
           <el-table-column type="selection" width="55" />
-          <el-table-column label="发布时间" width="120">
-            <template #default="scope">{{ scope.row.date }}</template>
-          </el-table-column>
-          <el-table-column property="content" label="发布人" width="120" />
+
+          <el-table-column property="name" label="发布人" width="180" />
           <el-table-column
-            property="address"
+            property="content"
             label="发布内容"
-            width="240"
+            width="300"
             show-overflow-tooltip
           />
-          <el-table-column property="img" label="发布图片" />
-          <el-table-column property="address" label="评论数量" />
-          <el-table-column property="address" label="点赞数量" />
+          <el-table-column property="img" label="发布图片"  />
+          <el-table-column property="tag" label="标签"  width="100" />
+          <el-table-column label="发布时间" width="150">
+            <template #default="scope">{{ scope.row.date }}</template>
+          </el-table-column>
+          <el-table-column property="commentCount" label="评论数量"  width="100" />
+          <el-table-column property="favorCount" label="点赞数量"  width="100" />
           
           <el-table-column fixed="right" label="Operations" min-width="120">
             <template #default>
               <el-button link type="primary" size="small">
-                Detail
+                详情
               </el-button>
-              <el-button link type="primary" size="small">Edit</el-button>
+              <el-button link type="primary" size="small">编辑</el-button>
             </template>
           </el-table-column>
         </el-table>

@@ -16,7 +16,7 @@ const router = useRouter()
     <div class="item" @click="router.push('/index')">首页</div>
     <div class="item" @click="router.push('/student')">学生管理</div>
     <div class="item" @click="router.push('/forum')">论坛管理</div>
-    <div class="item">请假管理</div>
+    <div class="item" @click="router.push('/vacate')">请假管理</div>
     <div class="item">问卷发布</div>
   </div>
 </template>
