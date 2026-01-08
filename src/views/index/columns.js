@@ -4,7 +4,7 @@ function append(ele){
 
   if(!this.head){
     this.head = newNode
-  } eles {
+  } else {
     let current = this.head
     while(current.next){
       current = current.next
