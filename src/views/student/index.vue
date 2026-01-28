@@ -1,9 +1,10 @@
 <script lang="ts" setup>
 // 官方插件生态区域
-import { reactive, ref } from 'vue';
+import { onMounted, reactive, ref } from 'vue';
 
 // 写入的组件
 import { Search , RefreshRight} from '@element-plus/icons-vue';
+import { getStudentListApi} from '@/api/student';
 
 // 1.头部操作输入框
 const numberInput = ref('')
@@ -14,77 +15,32 @@ const teacherInput = ref('')
 // 1.1 控制添加学生弹框
 const dialogVisible = ref(false)
 // 1.2 添加学生表单信息
-const form = reactive({
-  number: '' ,
-  name: '',
-  age: '',
-  sex: '',
-  professional: '' ,
-  teacher: '' ,
-})
+
 // 开发逻辑代码
-const tableData = [
- {
-  id: 1,
-  number: 202220260001,
-  name: '张三',
-  sex: '男',
-  age: 20,
-  professional: '2022级土木工程3班',
-  status: 1,
-  teacher: '小智老师',
- },
- {
-  id: 2,
-  number: 202220260002,
-  name: '李四',
-  sex: '男',
-  age: 20,
-  professional: '2022级土木工程3班',
-  status: 1,
-  teacher: '小智老师',
- },
- {
-  id: 3,
-  number: 202220260003,
-  name: '王五',
-  sex: '男',
-  age: 20,
-  professional: '2022级土木工程3班',
-  status: 1,
-  teacher: '小智老师',
- },
- {
-  id: 4,
-  number: 202220260004,
-  name: '赵六',
-  sex: '男',
-  age: 20,
-  professional: '2022级土木工程3班',
-  status: 1,
-  teacher: '小智老师',
- },
- {
-  id: 5,
-  number: 202220260005,
-  name: '龙七',
-  sex: '男',
-  age: 20,
-  professional: '2022级土木工程3班',
-  status: 1,
-  teacher: '小智老师',
- },
- {
-  id: 6,
-  number: 202220260006,
-  name: '子豪',
-  sex: '男',
-  age: 20,
-  professional: '2022级土木工程3班',
-  status: 0,
-  teacher: '小智老师',
- }
-]
+
+/**
+ * 1.获取学生列表
+ */
+const studentList = ref([])
+
+const getStudentList = async () => {
+  try {
+    const query = {
+      page: 1,
+      pageSize: 10
+    }
+    const res = await getStudentListApi(query)
+    console.log(res);
+    
+    studentList.value = res.data.list
+  } catch (error) {
+    console.error("获取学生列表失败",error)
+  }
+  
+}
+
+onMounted(getStudentList)
+
 </script>
 
 
@@ -166,11 +122,15 @@ const tableData = [
         </div>
       </div>
       <div class="table">
-        <el-table :data="tableData" border style="width: 100%">
+        <el-table :data="studentList" border style="width: 100%">
           <el-table-column type="selection" width="55" />
           <el-table-column prop="number" label="学号" width="180" />
           <el-table-column prop="name" label="姓名" width="180" />
-          <el-table-column prop="sex" label="性别"  width="180" />
+          <el-table-column prop="sex" label="性别"  width="180" >
+            <template #default="scope">
+              {{ scope.row.sex === 1 ? "男" : "女" }}
+            </template>
+          </el-table-column>
           <el-table-column prop="age" label="年龄"  width="180" />
           <el-table-column prop="professional" label="专业"  width="180" />
           <el-table-column prop="status" label="状态"  width="180" >
@@ -193,7 +153,7 @@ const tableData = [
       </div>
     </div>
     <!-- 3.添加学生弹框 -->
-    <el-dialog
+    <!-- <el-dialog
       v-model="dialogVisible"
       title="添加学生"
       width="600"
@@ -232,7 +192,7 @@ const tableData = [
           </el-button>
         </div>
       </template>
-    </el-dialog>
+    </el-dialog> -->
   </div>
 </template>
 
