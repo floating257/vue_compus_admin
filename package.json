@@ -17,6 +17,8 @@
   "dependencies": {
     "@element-plus/icons-vue": "^2.3.2",
     "axios": "^1.13.2",
+    "echarts": "^6.0.0",
+    "echarts-gl": "^2.0.9",
     "element-plus": "^2.13.0",
     "normalize.css": "^8.0.1",
     "pinia": "^3.0.4",

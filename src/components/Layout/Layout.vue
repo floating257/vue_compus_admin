@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import {
@@ -8,15 +8,18 @@ import {
   User,
   Setting,
   SwitchButton,
-  Bell,
+  DataAnalysis,
   School
 } from '@element-plus/icons-vue'
 import Slider from './Slider.vue'
 import LogoutConfirm from '@/components/LogoutConfirm.vue'
+import { clearAdminAuth, getAdminInfo } from '@/utils/auth'
 
 const router = useRouter()
 const isCollapse = ref(false)
 const logoutVisible = ref(false)
+
+const adminName = computed(() => getAdminInfo()?.name || '管理员')
 
 // 切换侧边栏折叠状态
 const toggleCollapse = () => {
@@ -39,18 +42,19 @@ const handleLogout = () => {
 
 // 确认退出
 const confirmLogout = () => {
+  clearAdminAuth()
   ElMessage.success('退出成功')
   router.push('/login')
 }
 
 // 个人设置
 const handleSettings = () => {
-  ElMessage.info('个人设置功能开发中...')
+  
 }
 
-// 通知
-const handleNotification = () => {
-  ElMessage.info('暂无新通知')
+// 跳转到数据看板
+const handleDashboard = () => {
+  router.push('/data-dashboard')
 }
 </script>
 
@@ -72,23 +76,24 @@ const handleNotification = () => {
       </div>
 
       <div class="header-right">
-        <el-badge :value="3" class="notification-badge">
-          <el-icon class="header-icon" @click="handleNotification">
-            <Bell />
+        <div class="dashboard-btn" @click="handleDashboard">
+          <el-icon class="dashboard-icon">
+            <DataAnalysis />
           </el-icon>
-        </el-badge>
+          <span>数据看板</span>
+        </div>
 
         <el-dropdown @command="handleCommand">
           <div class="user-info">
             <el-avatar :size="32" :icon="User" />
-            <span class="username">管理员</span>
+            <span class="username">{{ adminName }}</span>
           </div>
           <template #dropdown>
             <el-dropdown-menu>
-              <el-dropdown-item command="settings">
+              <!-- <el-dropdown-item command="settings">
                 <el-icon><Setting /></el-icon>
                 <span>个人设置</span>
-              </el-dropdown-item>
+              </el-dropdown-item> -->
               <el-dropdown-item divided command="logout">
                 <el-icon><SwitchButton /></el-icon>
                 <span>退出登录</span>
@@ -177,16 +182,34 @@ const handleNotification = () => {
       align-items: center;
       gap: 20px;
 
-      .notification-badge {
+      .dashboard-btn {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 16px;
+        border: 1px solid #409eff;
+        border-radius: 4px;
         cursor: pointer;
+        transition: all 0.3s;
+        background: #fff;
 
-        .header-icon {
-          font-size: 20px;
-          color: #606266;
-          transition: all 0.3s;
+        .dashboard-icon {
+          font-size: 18px;
+          color: #409eff;
+        }
 
-          &:hover {
-            color: #409eff;
+        span {
+          font-size: 14px;
+          color: #409eff;
+          font-weight: 500;
+        }
+
+        &:hover {
+          background: #409eff;
+          
+          .dashboard-icon,
+          span {
+            color: #fff;
           }
         }
       }

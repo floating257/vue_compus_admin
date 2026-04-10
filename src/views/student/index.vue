@@ -1,9 +1,10 @@
 <script lang="ts" setup>
 import { onMounted, reactive, ref, shallowRef } from 'vue'
-import { Search, RefreshRight } from '@element-plus/icons-vue'
-import { getStudentListApi, addStudentApi, editStudentApi, deleteStudentApi } from '@/api/student'
+import { Search, RefreshRight, CircleCheck } from '@element-plus/icons-vue'
+import { getStudentListApi, addStudentApi, editStudentApi, deleteStudentApi, resetStudentPasswordApi } from '@/api/student'
 import { ElMessage } from 'element-plus'
 import DeleteConfirm from '@/components/DeleteConfirm.vue'
+import ConfirmDialog from '@/components/ConfirmDialog.vue'
 
 // 搜索表单
 const searchForm = reactive({
@@ -62,6 +63,23 @@ const formRef = ref()
 const deleteVisible = ref(false)
 const deleteMessage = ref('')
 const deleteRow = ref<any>(null)
+
+// 重置密码确认对话框
+const resetPasswordVisible = ref(false)
+const resetPasswordMessage = ref('')
+const resetPasswordRow = ref<any>(null)
+
+// 成功提示
+const successToast = ref(false)
+const successMessage = ref('')
+
+const showSuccessToast = (message: string) => {
+  successMessage.value = message
+  successToast.value = true
+  setTimeout(() => {
+    successToast.value = false
+  }, 3000)
+}
 
 // 获取学生列表
 const getStudentList = async () => {
@@ -235,6 +253,38 @@ const confirmDelete = async () => {
   }
 }
 
+// 重置密码
+const handleResetPassword = (row: any) => {
+  resetPasswordRow.value = row
+  resetPasswordMessage.value = `确定要重置学生"${row.name}"（学号：${row.number}）的密码吗？密码将重置为：123456`
+  resetPasswordVisible.value = true
+}
+
+// 确认重置密码
+const confirmResetPassword = async () => {
+  try {
+    const res = await resetStudentPasswordApi(resetPasswordRow.value.id)
+    if (res.code === 1000) {
+      showSuccessToast('密码重置成功，新密码为：123456')
+    } else {
+      ElMessage({
+        message: res.message || '密码重置失败',
+        type: 'error',
+        duration: 3000,
+        showClose: true
+      })
+    }
+  } catch (error) {
+    console.error('重置密码失败', error)
+    ElMessage({
+      message: '密码重置失败',
+      type: 'error',
+      duration: 3000,
+      showClose: true
+    })
+  }
+}
+
 // 分页
 const handleSizeChange = (val: number) => {
   pagination.pageSize = val
@@ -286,15 +336,6 @@ onMounted(getStudentList)
         </el-form-item>
         <el-form-item>
           <el-input
-            v-model="searchForm.professional"
-            placeholder="专业"
-            clearable
-            style="width: 180px"
-            prefix-icon="Reading"
-          />
-        </el-form-item>
-        <el-form-item>
-          <el-input
             v-model="searchForm.teacher"
             placeholder="辅导员"
             clearable
@@ -339,13 +380,16 @@ onMounted(getStudentList)
           </el-table-column>
           <el-table-column prop="teacher" label="辅导员" width="120" />
           <el-table-column prop="create_time" label="创建时间" width="180" />
-          <el-table-column fixed="right" label="操作" width="220" align="center">
+          <el-table-column fixed="right" label="操作" width="280" align="center">
             <template #default="scope">
               <el-button link type="primary" size="small" @click="handleDetail(scope.row)">
                 详情
               </el-button>
               <el-button link type="success" size="small" @click="handleEdit(scope.row)">
                 编辑
+              </el-button>
+              <el-button link type="warning" size="small" @click="handleResetPassword(scope.row)">
+                重置密码
               </el-button>
               <el-button link type="danger" size="small" @click="handleDelete(scope.row)">
                 删除
@@ -451,6 +495,24 @@ onMounted(getStudentList)
       :message="deleteMessage"
       @confirm="confirmDelete"
     />
+
+    <!-- 重置密码确认对话框 -->
+    <ConfirmDialog
+      v-model="resetPasswordVisible"
+      title="重置密码确认"
+      :message="resetPasswordMessage"
+      @confirm="confirmResetPassword"
+    />
+
+    <!-- 成功提示框 -->
+    <transition name="fade">
+      <div v-if="successToast" class="success-toast">
+        <el-icon class="success-icon" :size="24">
+          <CircleCheck />
+        </el-icon>
+        <span class="success-text">{{ successMessage }}</span>
+      </div>
+    </transition>
   </div>
 </template>
 
@@ -520,5 +582,43 @@ onMounted(getStudentList)
       }
     }
   }
+}
+
+// 成功提示框样式
+.success-toast {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9999;
+  background: #67c23a;
+  color: #fff;
+  padding: 15px 25px;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  font-weight: 500;
+
+  .success-icon {
+    flex-shrink: 0;
+  }
+
+  .success-text {
+    line-height: 1.4;
+  }
+}
+
+// 淡入淡出动画
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.3s ease;
+}
+
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
 }
 </style>

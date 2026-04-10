@@ -41,15 +41,10 @@ const menuItems = ref([
     icon: DocumentChecked
   },
   {
-    path: '/survey',
+    path: '/questionnaire',
     title: '问卷发布',
     icon: Document
   },
-  {
-    path: '/statistics',
-    title: '数据统计',
-    icon: DataAnalysis
-  }
 ])
 
 // 当前激活的菜单

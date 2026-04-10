@@ -4,6 +4,7 @@ import { LoginApi } from '@/api/login'
 import router from '@/router'
 import { User, Lock, School } from '@element-plus/icons-vue'
 import message from '@/utils/message'
+import { setAdminInfo, setAdminToken } from '@/utils/auth'
 
 const loginForm = reactive({
   account: '',
@@ -22,6 +23,18 @@ const handleLogin = async () => {
   try {
     const res = await LoginApi(loginForm)
     if (res.code === 1000) {
+      const { token, adminInfo } = res.data || {}
+
+      if (!token) {
+        message.error('登录成功，但未获取到登录凭证')
+        return
+      }
+
+      setAdminToken(token)
+      if (adminInfo) {
+        setAdminInfo(adminInfo)
+      }
+
       message.success('登录成功')
       setTimeout(() => {
         router.push('/')

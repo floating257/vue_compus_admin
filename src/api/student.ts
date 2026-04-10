@@ -43,3 +43,11 @@ export function getStudentDetailApi(params: any) {
     params
   })
 }
+
+// 重置学生密码
+export function resetStudentPasswordApi(id: number) {
+  return request({
+    url: `/student/reset-password/${id}`,
+    method: "POST"
+  })
+}
